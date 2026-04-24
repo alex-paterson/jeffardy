@@ -94,6 +94,7 @@ export default function BoardPage({
       const data = JSON.parse(event.data);
       if (data.type === "buzz") {
         setBuzzedPlayer({ playerId: data.playerId, playerName: data.playerName });
+        new Audio("/buzzer.mp3").play().catch(() => {});
       } else if (data.type === "buzz-clear") {
         setBuzzedPlayer(null);
       }
@@ -106,7 +107,14 @@ export default function BoardPage({
     setBuzzedPlayer(null);
     setActiveClue({ clue, categoryName });
     if (clue.isDailyDouble) {
-      broadcast(id, { screen: "daily-double", categoryName });
+      const ddPlayer = game?.players.find((p) => p.id === currentPickerId) ?? game?.players[0];
+      broadcast(id, {
+        screen: "daily-double",
+        categoryName,
+        playerName: ddPlayer?.name,
+        playerScore: ddPlayer?.score,
+        clueValue: clue.value,
+      });
     } else {
       broadcast(id, { screen: "clue", clue, categoryName });
     }
@@ -214,6 +222,10 @@ export default function BoardPage({
 
   return (
     <div className="flex flex-col h-screen no-select">
+      {/* Game name */}
+      <div className="shrink-0 text-center pt-2 pb-1">
+        <p className="text-white/40 text-sm uppercase tracking-widest">{game.name}</p>
+      </div>
       {/* Board */}
       <div className="flex-1 overflow-y-auto">
       <div className="grid gap-1 p-2 min-h-full" style={{

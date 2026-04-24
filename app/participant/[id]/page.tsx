@@ -84,9 +84,6 @@ export default function ParticipantPage({
   async function handleBuzz() {
     if (!selectedPlayer || status !== "ready") return;
 
-    // Play sound immediately on tap — user interaction means no autoplay block
-    new Audio("/buzzer.mp3").play().catch(() => {});
-
     // Optimistically mark as buzzed to reduce perceived latency
     setStatus("buzzed");
 
@@ -195,7 +192,9 @@ export default function ParticipantPage({
         <p className="text-jeopardy-gold font-bold text-2xl tracking-wide">
           {selectedPlayer.name}
         </p>
-        <p className="text-white/40 text-sm mt-0.5">{game.name}</p>
+        <p className="text-white/40 text-xs mt-1">
+          Confirm your game is: <span className="text-white/60 font-medium">{game.name}</span>
+        </p>
       </div>
 
       {/* Status */}

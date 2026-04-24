@@ -38,7 +38,7 @@ type TVState =
   | { screen: "waiting" }
   | { screen: "board"; game: GameData; currentPickerId: number | null }
   | { screen: "clue"; clue: Clue; categoryName: string; dailyDouble?: { playerName: string; wager: number } }
-  | { screen: "daily-double"; categoryName: string }
+  | { screen: "daily-double"; categoryName: string; playerName?: string; playerScore?: number; clueValue?: number }
   | { screen: "answer"; clue: Clue; categoryName: string }
   | { screen: "final"; players: Player[] };
 
@@ -131,6 +131,15 @@ export default function TVPage({
 
   // Daily Double splash
   if (tvState.screen === "daily-double") {
+    const { playerName, playerScore, clueValue } = tvState;
+    const minWager = playerScore !== undefined && playerScore <= 0 ? 5 : 200;
+    const maxWager =
+      playerScore !== undefined && clueValue !== undefined
+        ? playerScore > 0
+          ? playerScore
+          : clueValue
+        : undefined;
+
     return (
       <div className="flex flex-col items-center justify-center h-screen no-select">
         <p className="text-jeopardy-gold text-6xl md:text-8xl font-bold animate-pulse">
@@ -139,6 +148,16 @@ export default function TVPage({
         <p className="text-white/60 text-2xl md:text-3xl mt-4">
           {tvState.categoryName}
         </p>
+        {playerName && maxWager !== undefined && (
+          <p className="text-white text-2xl md:text-3xl mt-8 font-semibold">
+            {playerName}
+          </p>
+        )}
+        {maxWager !== undefined && (
+          <p className="text-blue-200 text-xl md:text-2xl mt-2">
+            Wager: ${minWager.toLocaleString()} – ${maxWager.toLocaleString()}
+          </p>
+        )}
       </div>
     );
   }
@@ -239,6 +258,10 @@ export default function TVPage({
 
   return (
     <div className="flex flex-col h-screen no-select">
+      {/* Game name */}
+      <div className="shrink-0 text-center pt-2 pb-1">
+        <p className="text-white/40 text-sm uppercase tracking-widest">{gameName}</p>
+      </div>
       {/* Sound status indicator — disappears once enabled */}
       {!soundEnabled && (
         <div className="absolute top-3 right-3 z-10 text-white/30 text-xs select-none pointer-events-none">
