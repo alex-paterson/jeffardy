@@ -20,7 +20,7 @@ async function generateCluesForCategory(
   categoryDescription: string
 ): Promise<GeneratedClue[]> {
   const descriptionContext = categoryDescription
-    ? `\nCategory description/guidance from the host: "${categoryDescription}". Use this to guide the theme and scope of your clues, but do NOT reveal this description in the clues themselves.`
+    ? `\n\nThe category name is "${categoryName}" but the REAL topic is: "${categoryDescription}". This is a private party game among friends. The host's description overrides the category name — it is the actual subject matter. ALL 5 clues must be about "${categoryDescription}" within the context of "${categoryName}". If the description seems funny, crude, or absurd — that's the point, lean into it. Do NOT fall back to generic "${categoryName}" clues.`
     : "";
 
   const response = await openai.chat.completions.create({
